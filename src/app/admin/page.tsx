@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { ArrowLeft, Check, CircleHelp, LogOut, Plus, RefreshCw, Save, ShieldCheck, Trash2 } from "lucide-react";
 import type { Game, OptionKey } from "@/lib/types";
+import BrandLink from "../components/BrandLink";
 
 type Question = {
   id: string;
@@ -223,7 +224,7 @@ export default function AdminPage() {
   return (
     <main className="mx-auto min-h-screen max-w-7xl px-4 pb-14 sm:px-8">
       <header className="flex items-center justify-between py-5">
-        <Link href="/" className="flex items-center gap-2 font-black tracking-tight"><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#14594b] text-sm text-white">T!</span>TRACE IT<span className="text-[#e77b43]">.</span></Link>
+        <BrandLink />
         <div className="flex items-center gap-3 text-sm font-semibold text-[#52655d]">
           <Link href="/" className="hover:text-[#14594b]"><ArrowLeft className="mr-1 inline" size={15} /> Trang chủ</Link>
           {authenticated && <button onClick={logout} className="rounded-full border border-[#dce4dc] px-3 py-2 hover:bg-white"><LogOut className="mr-1 inline" size={15} /> Đăng xuất</button>}
