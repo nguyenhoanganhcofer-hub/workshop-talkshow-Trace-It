@@ -123,7 +123,7 @@ export default function LeaderboardPage() {
         <div className="relative flex flex-wrap items-center justify-between gap-4">
           <div>
             <p className="text-[11px] font-black uppercase tracking-[.2em] text-[#c6e0d0]">Trace It! · Bảng trực tiếp</p>
-            <h1 className="mt-1 text-3xl font-black tracking-[-.04em] sm:text-5xl">BẢNG XẾP HẠNG<span className="text-[#f1a36e]">.</span></h1>
+            <h1 className="mt-1 text-balance text-4xl font-extrabold leading-[1.15] tracking-tight sm:text-5xl md:text-6xl">BẢNG XẾP HẠNG<span className="text-[#f1a36e]">.</span></h1>
           </div>
           <div className="flex items-center gap-3 rounded-xl border border-white/15 bg-white/10 px-3 py-2.5">
             <span className="relative flex h-3 w-3 shrink-0">
@@ -149,7 +149,7 @@ export default function LeaderboardPage() {
             <div className="flex items-center gap-2.5">
               <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#e7f2e8] text-[#367e69]"><Medal size={21} /></span>
               <div>
-                <h2 className="text-lg font-black sm:text-xl">Tổng kết 6 vùng</h2>
+                <h2 className="text-balance text-2xl font-bold leading-snug sm:text-3xl">Tổng kết 6 vùng</h2>
                 <p className="text-xs font-medium text-[#68786e]">Điểm trung bình mỗi thành viên · tổng cộng 6 trò</p>
               </div>
             </div>
@@ -164,32 +164,32 @@ export default function LeaderboardPage() {
             <table className="w-full min-w-[790px] border-separate border-spacing-0 text-left">
               <thead>
                 <tr className="text-[11px] font-black uppercase tracking-wide text-[#52645a] sm:text-xs">
-                  <th className="rounded-l-lg bg-[#f2f5f0] px-3 py-3">Tên vùng</th>
-                  <th className="bg-[#f2f5f0] px-2 py-3 text-center">Sĩ số</th>
+                  <th className="whitespace-nowrap rounded-l-lg bg-[#f2f5f0] px-3 py-3">Tên vùng</th>
+                  <th className="whitespace-nowrap bg-[#f2f5f0] px-2 py-3 text-center">Sĩ số</th>
                   {GAME_NUMBERS.map((number) => (
                     <th key={number} className={`px-2 py-3 text-center ${groupView === number ? "bg-[#dceee3] text-[#104e40]" : "bg-[#f2f5f0]"}`}>
-                      Trò {number}
+                      <span className="whitespace-nowrap">Trò {number}</span>
                     </th>
                   ))}
-                  <th className={`rounded-r-lg px-3 py-3 text-right ${groupView === 0 ? "bg-[#dceee3] text-[#104e40]" : "bg-[#f2f5f0]"}`}>Tổng điểm</th>
+                  <th className={`whitespace-nowrap rounded-r-lg px-3 py-3 text-right ${groupView === 0 ? "bg-[#dceee3] text-[#104e40]" : "bg-[#f2f5f0]"}`}>Tổng điểm</th>
                 </tr>
               </thead>
               <tbody>
                 {sortedGroups.map((group, index) => (
-                  <tr key={group.group_name} className="text-sm">
+                  <tr key={group.group_name}>
                     <td className="border-b border-[#edf0eb] py-3 pl-2 pr-2">
                       <div className="flex items-center gap-2.5">
-                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-xs font-black text-white" style={{ backgroundColor: GROUP_COLORS[index] }}>{index + 1}</span>
-                        <span className="font-extrabold leading-tight">{group.group_name}</span>
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-lg font-bold text-white xl:text-xl" style={{ backgroundColor: GROUP_COLORS[index] }}>{index + 1}</span>
+                        <span className="whitespace-nowrap text-lg font-bold leading-tight xl:text-xl">{group.group_name}</span>
                       </div>
                     </td>
                     <td className="border-b border-[#edf0eb] px-2 py-3 text-center font-bold text-[#53665c]">{group.member_count}</td>
                     {GAME_NUMBERS.map((number) => (
-                      <td key={number} className={`border-b border-[#edf0eb] px-2 py-3 text-center font-bold tabular-nums ${groupView === number ? "bg-[#f2f8f3] text-[#14594b]" : "text-[#394d43]"}`}>
+                      <td key={number} className={`border-b border-[#edf0eb] px-2 py-3 text-center text-lg font-bold tabular-nums xl:text-xl ${groupView === number ? "bg-[#f2f8f3] text-[#14594b]" : "text-[#394d43]"}`}>
                         {formatScore(group.game_scores[number] ?? 0)}
                       </td>
                     ))}
-                    <td className={`border-b border-[#edf0eb] px-3 py-3 text-right text-base font-black tabular-nums ${groupView === 0 ? "bg-[#f2f8f3] text-[#14594b]" : "text-[#173e35]"}`}>
+                    <td className={`border-b border-[#edf0eb] px-3 py-3 text-right text-lg font-bold tabular-nums xl:text-xl ${groupView === 0 ? "bg-[#f2f8f3] text-[#14594b]" : "text-[#173e35]"}`}>
                       {formatScore(group.total_score)}
                     </td>
                   </tr>
@@ -209,7 +209,7 @@ export default function LeaderboardPage() {
           <div className="flex items-center justify-between gap-3 border-b border-[#e7ece5] px-4 py-4 sm:px-5">
             <div className="flex items-center gap-2.5">
               <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#fff0df] text-[#d57842]"><Trophy size={20} /></span>
-              <div><h2 className="text-lg font-black sm:text-xl">Top 10 cá nhân</h2><p className="text-xs font-medium text-[#68786e]">{studentView === 0 ? "Điểm cộng dồn 6 trò" : `Điểm cao nhất · Trò ${studentView}`}</p></div>
+              <div><h2 className="text-balance text-2xl font-bold leading-snug sm:text-3xl">Top 10 cá nhân</h2><p className="text-xs font-medium text-[#68786e]">{studentView === 0 ? "Điểm cộng dồn 6 trò" : `Điểm cao nhất · Trò ${studentView}`}</p></div>
             </div>
             <span className="shrink-0 rounded-full bg-[#f1f4ef] px-2.5 py-1 text-xs font-black text-[#52665a]">{sortedStudents.length}/10</span>
           </div>
@@ -226,7 +226,7 @@ export default function LeaderboardPage() {
                 const score = studentView === 0 ? person.total_score : person.game_scores[studentView] ?? 0;
                 return (
                   <div key={person.id} className={`flex items-center gap-2.5 px-1 py-2.5 ${index < 3 ? "bg-[#fffefa]" : ""}`}>
-                    <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-black ${index === 0 ? "bg-[#ffedc7] text-[#986711]" : index === 1 ? "bg-[#e9edef] text-[#52616a]" : index === 2 ? "bg-[#f5e4d7] text-[#925a31]" : "bg-[#f1f3ee] text-[#65746b]"}`}>
+                    <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-lg font-bold xl:text-xl ${index === 0 ? "bg-[#ffedc7] text-[#986711]" : index === 1 ? "bg-[#e9edef] text-[#52616a]" : index === 2 ? "bg-[#f5e4d7] text-[#925a31]" : "bg-[#f1f3ee] text-[#65746b]"}`}>
                       {index === 0 ? <Crown size={16} /> : index + 1}
                     </div>
                     <div className="min-w-0 flex-1">
@@ -234,7 +234,7 @@ export default function LeaderboardPage() {
                       <p className="truncate text-[11px] font-medium text-[#63756b]">{person.group_name}</p>
                     </div>
                     <div className="shrink-0 text-right">
-                      <p className="text-lg font-black tabular-nums text-[#14594b]">{formatScore(score)}</p>
+                      <p className="font-mono text-xl font-bold tabular-nums text-[#14594b] xl:text-2xl">{formatScore(score)}</p>
                       <p className="text-[10px] font-bold uppercase tracking-wider text-[#68786e]">điểm</p>
                     </div>
                   </div>

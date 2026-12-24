@@ -8,7 +8,11 @@ import BrandLink from "./components/BrandLink";
 
 type ActiveGame = Game & { questions: PublicQuestion[]; submitted_score: number | null };
 type SessionData = { student: Student; expiresAt: number };
-type GamePayload = { games: ActiveGame[]; server_now: string };
+type GamePayload = {
+  games: ActiveGame[];
+  passport_scores: { game_number: number; score: number }[];
+  server_now: string;
+};
 const SESSION_KEY = "traceit_student_session";
 const SESSION_TTL = 30 * 60 * 1000;
 const OPTION_KEYS: OptionKey[] = ["A", "B", "C", "D"];
@@ -27,7 +31,7 @@ function StudentQuiz({ game, serverOffset, studentId, onSubmitted }: {
   game: ActiveGame;
   serverOffset: number;
   studentId: string;
-  onSubmitted: (gameId: string, score: number, totalScore: number) => void;
+  onSubmitted: (gameId: string, gameNumber: number, score: number, totalScore: number) => void;
 }) {
   const [answers, setAnswers] = useState<Record<string, OptionKey>>({});
   const [secondsLeft, setSecondsLeft] = useState(300);
@@ -57,7 +61,7 @@ function StudentQuiz({ game, serverOffset, studentId, onSubmitted }: {
         method: "POST",
         body: JSON.stringify({ studentId, gameId: game.id, answers }),
       });
-      onSubmitted(game.id, result.score, result.total_score);
+      onSubmitted(game.id, game.game_number, result.score, result.total_score);
     } catch (submitError) {
       setError(submitError instanceof Error ? submitError.message : "Không thể nộp bài.");
     } finally {
@@ -82,7 +86,7 @@ function StudentQuiz({ game, serverOffset, studentId, onSubmitted }: {
       <div className="space-y-7 p-5 sm:p-8">
         {game.questions.map((question, index) => (
           <fieldset key={question.id} className="space-y-3">
-            <legend className="mb-3 text-base font-bold leading-relaxed sm:text-lg">
+            <legend className="mb-3 break-words text-pretty text-base font-bold leading-relaxed sm:text-lg">
               <span className="mr-2 inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#e6f0e9] text-sm text-[#145747]">{index + 1}</span>
               {question.question_text}
             </legend>
@@ -101,7 +105,7 @@ function StudentQuiz({ game, serverOffset, studentId, onSubmitted }: {
                       onChange={() => setAnswers((current) => ({ ...current, [question.id]: key }))}
                       className="mt-1 accent-[#12614f]"
                     />
-                    <span className="text-sm leading-6"><b className="mr-1 text-[#176451]">{key}.</b>{text}</span>
+                    <span className="break-words text-pretty text-base leading-relaxed sm:text-lg"><b className="mr-1 text-[#176451]">{key}.</b>{text}</span>
                   </label>
                 );
               })}
@@ -128,6 +132,7 @@ export default function HomePage() {
   const [games, setGames] = useState<ActiveGame[]>([]);
   const [serverOffset, setServerOffset] = useState(0);
   const [scoreByGame, setScoreByGame] = useState<Record<string, number>>({});
+  const [passportScores, setPassportScores] = useState<Record<number, number>>({});
   const [loading, setLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [message, setMessage] = useState("");
@@ -141,6 +146,18 @@ export default function HomePage() {
       const result = await jsonRequest<GamePayload>(url, { cache: "no-store" });
       setGames(result.games);
       setServerOffset(new Date(result.server_now).getTime() - Date.now());
+      const refreshedScores = result.passport_scores.reduce<Record<number, number>>(
+        (scores, { game_number, score }) => {
+          scores[game_number] = score;
+          return scores;
+        },
+        {},
+      );
+      setPassportScores(refreshedScores);
+      const refreshedTotal = Object.values(refreshedScores).reduce((total, score) => total + score, 0);
+      setStudent((current) => current && current.total_score !== refreshedTotal
+        ? { ...current, total_score: refreshedTotal }
+        : current);
       setScoreByGame((current) => ({
         ...current,
         ...Object.fromEntries(
@@ -236,8 +253,9 @@ export default function HomePage() {
     setMessage("Bạn đã đăng xuất khỏi thiết bị này.");
   }
 
-  function recordGameScore(gameId: string, score: number, totalScore: number) {
+  function recordGameScore(gameId: string, gameNumber: number, score: number, totalScore: number) {
     setScoreByGame((current) => ({ ...current, [gameId]: score }));
+    setPassportScores((current) => ({ ...current, [gameNumber]: score }));
     if (student) {
       const updatedStudent = { ...student, total_score: totalScore };
       setStudent(updatedStudent);
@@ -274,7 +292,7 @@ export default function HomePage() {
               <Sparkles size={14} />               Workshop · Talkshow · Trace the chain
             </div>
             <p className="mb-1 text-sm font-semibold tracking-wide text-[#bbd9c9]">THE SUPPLY CHAIN EXPERIENCE</p>
-            <h1 className="max-w-3xl text-5xl font-black leading-[.99] tracking-[-.055em] sm:text-7xl">
+            <h1 className="max-w-3xl text-balance text-4xl font-extrabold leading-[1.15] tracking-tight sm:text-5xl md:text-6xl">
               TRACE<br /><span className="text-[#f1a36e]">IT!</span>
             </h1>
             <p className="mt-5 max-w-xl text-sm leading-6 text-[#d3e4da] sm:text-base">
@@ -297,7 +315,7 @@ export default function HomePage() {
             <>
               <div className="mb-6">
                 <p className="text-xs font-bold uppercase tracking-[.2em] text-[#e77b43]">Bắt đầu hành trình</p>
-                <h2 className="mt-2 text-2xl font-black tracking-tight">Check-in sinh viên</h2>
+                <h2 className="mt-2 text-balance text-2xl font-bold leading-snug sm:text-3xl">Check-in sinh viên</h2>
                 <p className="mt-2 text-sm leading-6 text-[#718078]">Nhập thông tin để nhận đội và tham gia các thử thách trực tiếp.</p>
               </div>
               <form className="space-y-4" onSubmit={checkIn}>
@@ -321,18 +339,55 @@ export default function HomePage() {
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <p className="text-xs font-bold uppercase tracking-[.2em] text-[#e77b43]">Bạn đã sẵn sàng</p>
-                  <h2 className="mt-2 text-2xl font-black tracking-tight">{student.full_name}</h2>
-                  <p className="mt-1 text-sm text-[#718078]">MSSV {student.student_code}</p>
+                  <h2 className="mt-2 break-words text-pretty text-2xl font-bold leading-snug sm:text-3xl">{student.full_name}</h2>
+                  <p className="mt-1 font-mono text-sm tabular-nums text-[#718078]">MSSV {student.student_code}</p>
                 </div>
                 <button onClick={signOut} aria-label="Đăng xuất" className="rounded-full border border-[#e2e8e1] p-2.5 text-[#60746b] hover:bg-[#f4f7f2]"><LogOut size={17} /></button>
               </div>
-              <div className="mt-6 rounded-2xl bg-[#edf5ee] p-4">
-                <p className="text-xs font-bold uppercase tracking-[.16em] text-[#678176]">Đội của bạn</p>
-                <p className="mt-1 text-lg font-black text-[#14594b]">{groupOrdinal}</p>
-              </div>
-              <div className="mt-3 flex items-center justify-between rounded-2xl border border-[#e7ebe4] p-4">
-                <div><p className="text-xs font-semibold text-[#77857d]">Tổng điểm</p><p className="mt-1 text-2xl font-black">{student.total_score ?? 0}<span className="ml-1 text-sm font-semibold text-[#7b8981]">đ</span></p></div>
-                <CheckCircle2 className="text-[#258168]" />
+              <div className="grain relative mt-5 overflow-hidden rounded-[1.35rem] border border-[#c6a363]/45 bg-gradient-to-br from-[#123e36] via-[#14594b] to-[#0d342e] p-4 text-white shadow-[0_16px_34px_rgba(17,77,66,.2)] sm:p-5">
+                <div className="pointer-events-none absolute inset-0 opacity-20" />
+                <div className="relative">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <p className="whitespace-nowrap text-[10px] font-extrabold uppercase tracking-[.16em] text-[#f0c77c]">TRACE IT! · Digital Passport</p>
+                      <h3 className="mt-1 text-balance text-lg font-extrabold leading-snug">HỘ CHIẾU SỐ TRACE IT!</h3>
+                    </div>
+                    <CheckCircle2 className="shrink-0 text-[#9be0b2]" size={21} />
+                  </div>
+                  <div className="mt-4 flex flex-wrap items-center gap-2">
+                    <span className="rounded-full border border-[#f0c77c]/40 bg-[#f0c77c]/15 px-3 py-1 text-xs font-bold text-[#ffe0a2]">{groupOrdinal}</span>
+                    <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-[#a5e1b5]/15 px-2.5 py-1 text-[10px] font-bold text-[#b8f0c6]"><CheckCircle2 size={12} /> ĐÃ XÁC THỰC</span>
+                  </div>
+                  <div className="mt-4 border-t border-white/15 pt-3">
+                    <p className="text-xs font-medium text-[#c5dbd1]">Họ và tên</p>
+                    <p className="break-words text-pretty text-base font-bold">{student.full_name}</p>
+                    <p className="mt-1 font-mono text-xs tabular-nums text-[#c5dbd1]">MSSV · {student.student_code}</p>
+                  </div>
+                  <div className="mt-4 flex items-end justify-between gap-2 rounded-xl border border-white/10 bg-black/10 px-3 py-2.5">
+                    <div>
+                      <p className="whitespace-nowrap text-[10px] font-bold uppercase tracking-[.12em] text-[#c5dbd1]">Tổng điểm tích lũy</p>
+                      <p className="font-mono text-4xl font-bold leading-none tabular-nums text-[#ffe0a2]">{student.total_score ?? 0}</p>
+                    </div>
+                    <span className="whitespace-nowrap pb-1 text-xs font-semibold text-[#d3e4da]">ĐIỂM</span>
+                  </div>
+                  <div className="mt-4">
+                    <p className="mb-2 whitespace-nowrap text-[10px] font-bold uppercase tracking-[.14em] text-[#c5dbd1]">6 dấu mốc hành trình</p>
+                    <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                      {Array.from({ length: 6 }, (_, index) => index + 1).map((gameNumber) => {
+                        const score = passportScores[gameNumber];
+                        const completed = score !== undefined;
+                        return (
+                          <div key={gameNumber} className={`rounded-lg border px-2 py-2 ${completed ? "border-[#c9a653]/45 bg-[#d8b962]/10" : "border-white/10 bg-white/5"}`}>
+                            <p className="whitespace-nowrap text-[10px] font-extrabold uppercase tracking-wide text-[#f0c77c]">TRÒ {gameNumber}</p>
+                            <p className={`mt-0.5 whitespace-nowrap text-[10px] font-semibold ${completed ? "text-[#d8f0df]" : "text-[#9cb7aa]"}`}>
+                              {completed ? `ĐÃ HOÀN THÀNH · ${score}/100` : "Chưa đóng dấu"}
+                            </p>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
               </div>
               <button onClick={() => void refreshGames()} disabled={refreshing} className="mt-4 flex w-full items-center justify-center gap-2 rounded-full border border-[#dce5dc] py-3 text-sm font-bold text-[#14594b] hover:bg-[#f7faf6] disabled:opacity-60">
                 <RefreshCw size={16} className={refreshing ? "animate-spin" : ""} /> Làm mới trạng thái
