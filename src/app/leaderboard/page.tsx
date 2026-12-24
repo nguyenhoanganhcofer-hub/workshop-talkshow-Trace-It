@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { ArrowLeft, Crown, Medal, RefreshCw, Trophy } from "lucide-react";
+import BrandLink from "../components/BrandLink";
 
 type LeaderboardData = {
   top_students: { id: string; full_name: string; group_name: string; total_score: number }[];
@@ -41,7 +42,7 @@ export default function LeaderboardPage() {
   return (
     <main className="mx-auto min-h-screen max-w-[1600px] px-4 pb-10 sm:px-8 lg:px-12">
       <header className="flex items-center justify-between py-5">
-        <Link href="/" className="flex items-center gap-2 font-black tracking-tight"><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#14594b] text-sm text-white">T!</span>TRACE IT<span className="text-[#e77b43]">.</span></Link>
+        <BrandLink />
         <Link href="/" className="rounded-full border border-[#d9e3dc] px-4 py-2 text-sm font-semibold text-[#52655d] hover:bg-white"><ArrowLeft className="mr-1 inline" size={15} /> Trang chủ</Link>
       </header>
 

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ArrowDownRight, ArrowRight, CheckCircle2, Clock3, LogOut, RefreshCw, Sparkles } from "lucide-react";
 import type { Game, OptionKey, PublicQuestion, Student } from "@/lib/types";
+import BrandLink from "./components/BrandLink";
 
 type ActiveGame = Game & { questions: PublicQuestion[]; submitted_score: number | null };
 type SessionData = { student: Student; expiresAt: number };
@@ -258,10 +259,7 @@ export default function HomePage() {
   return (
     <main className="mx-auto min-h-screen max-w-7xl px-4 pb-16 sm:px-8">
       <header className="flex items-center justify-between py-5">
-        <Link href="/" className="flex items-center gap-2 font-black tracking-tight">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#14594b] text-sm text-white">T!</span>
-          <span>TRACE IT<span className="text-[#e77b43]">.</span></span>
-        </Link>
+        <BrandLink />
         <nav className="flex items-center gap-2 text-sm font-semibold text-[#49605a] sm:gap-5">
           <Link className="hidden hover:text-[#14594b] sm:block" href="/leaderboard">Bảng xếp hạng</Link>
           <Link className="rounded-full border border-[#d9e3dc] px-4 py-2 hover:bg-white" href="/admin">Ban tổ chức</Link>
