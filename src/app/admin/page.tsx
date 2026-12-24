@@ -233,7 +233,7 @@ export default function AdminPage() {
 
       <div className="mb-7 rounded-[1.7rem] bg-[#114d42] px-6 py-7 text-white sm:px-9 sm:py-9">
         <div className="flex flex-wrap items-end justify-between gap-5">
-          <div><p className="text-xs font-bold uppercase tracking-[.2em] text-[#c7e0d1]">Control room · Trace It!</p><h1 className="mt-2 text-3xl font-black tracking-tight sm:text-4xl">Bàn điều phối sự kiện</h1><p className="mt-2 max-w-2xl text-sm leading-6 text-[#d3e4da]">Quản lý nội dung thử thách, bật trò chơi và theo dõi không khí hội trường.</p></div>
+          <div><p className="text-xs font-bold uppercase tracking-[.2em] text-[#c7e0d1]">Control room · Trace It!</p><h1 className="mt-2 text-balance text-4xl font-extrabold leading-[1.15] tracking-tight sm:text-5xl md:text-6xl">Bàn điều phối sự kiện</h1><p className="mt-2 max-w-2xl break-words text-pretty text-sm leading-6 text-[#d3e4da]">Quản lý nội dung thử thách, bật trò chơi và theo dõi không khí hội trường.</p></div>
           <div className="flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-xs font-semibold text-[#d5e8dc]"><ShieldCheck size={16} /> Khu vực Ban tổ chức</div>
         </div>
       </div>
@@ -241,10 +241,10 @@ export default function AdminPage() {
       {!authenticated ? (
         <section className="mx-auto max-w-md rounded-[1.7rem] border border-[#e1e6de] bg-white p-6 shadow-sm sm:p-8">
           <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#eaf3eb] text-[#14594b]"><ShieldCheck /></div>
-          <h2 className="text-2xl font-black">Đăng nhập quản trị</h2>
+          <h2 className="text-balance text-2xl font-bold leading-snug sm:text-3xl">Đăng nhập quản trị</h2>
           <p className="mt-2 text-sm leading-6 text-[#718078]">Nhập mã PIN do Ban tổ chức cung cấp để tiếp tục.</p>
           <form onSubmit={login} className="mt-6 space-y-4">
-            <label className="block text-sm font-bold">Mã PIN<input type="password" value={pin} onChange={(event) => setPin(event.target.value)} autoComplete="current-password" required className="mt-2 w-full rounded-xl border border-[#dce4dc] bg-[#fcfcf9] px-4 py-3 font-normal outline-none focus:border-[#287b65] focus:ring-2 focus:ring-[#287b65]/10" placeholder="••••••••" /></label>
+            <label className="block text-sm font-bold">Mã PIN<input type="password" value={pin} onChange={(event) => setPin(event.target.value)} autoComplete="current-password" required className="mt-2 w-full rounded-xl border border-[#dce4dc] bg-[#fcfcf9] px-4 py-3 font-mono font-normal tabular-nums outline-none focus:border-[#287b65] focus:ring-2 focus:ring-[#287b65]/10" placeholder="••••••••" /></label>
             {error && <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
             <button disabled={busy} className="w-full rounded-full bg-[#14594b] py-3 font-bold text-white hover:bg-[#0d473b] disabled:opacity-60">{busy ? "Đang xác thực…" : "Vào trang quản trị"}</button>
           </form>
@@ -254,7 +254,7 @@ export default function AdminPage() {
           <div className="mb-6 grid gap-5 lg:grid-cols-[1fr_300px]">
             <section className="rounded-[1.7rem] border border-[#e1e6de] bg-white p-5 sm:p-7">
               <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-                <div><p className="text-xs font-bold uppercase tracking-[.2em] text-[#e77b43]">Live control</p><h2 className="mt-1 text-2xl font-black">Sáu chặng thử thách</h2></div>
+                <div><p className="text-xs font-bold uppercase tracking-[.2em] text-[#e77b43]">Live control</p><h2 className="mt-1 text-balance text-2xl font-bold leading-snug sm:text-3xl">Sáu chặng thử thách</h2></div>
                 <button onClick={() => void loadDashboard().catch((loadError) => setError(loadError.message))} className="rounded-full border border-[#dce4dc] px-3 py-2 text-sm font-semibold text-[#456158] hover:bg-[#f8faf6]"><RefreshCw className="mr-1 inline" size={14} /> Làm mới</button>
               </div>
               <div className="grid gap-3 sm:grid-cols-2">
@@ -263,7 +263,7 @@ export default function AdminPage() {
                   return (
                     <article key={game.id} className="rounded-2xl border border-[#e4e9e2] bg-[#fcfcf9] p-4">
                       <div className="flex items-start justify-between gap-2">
-                        <div><span className="text-[11px] font-black uppercase tracking-[.15em] text-[#de7843]">CHẶNG 0{game.game_number}</span><h3 className="mt-1 font-black">{game.name}</h3></div>
+                        <div><span className="whitespace-nowrap text-[11px] font-black uppercase tracking-[.15em] text-[#de7843]">CHẶNG 0{game.game_number}</span><h3 className="mt-1 break-words text-pretty font-bold">{game.name}</h3></div>
                         <span className={`rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide ${game.status === "active" ? "bg-[#dff2e4] text-[#176345]" : "bg-[#edf0eb] text-[#79857e]"}`}>{game.status === "active" ? "Đang mở" : "Đã đóng"}</span>
                       </div>
                       <p className="mt-2 text-xs text-[#718078]">{count} câu hỏi{game.started_at ? ` · Bắt đầu ${new Date(game.started_at).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })}` : ""}</p>
@@ -279,7 +279,7 @@ export default function AdminPage() {
             </section>
             <aside className="flex flex-col items-center justify-center rounded-[1.7rem] border border-[#e1e6de] bg-[#fffefa] p-5 text-center">
               <p className="text-xs font-bold uppercase tracking-[.18em] text-[#e77b43]">Quét để check-in</p>
-              <h2 className="mt-1 text-lg font-black">TRACE IT! sinh viên</h2>
+              <h2 className="mt-1 whitespace-nowrap text-lg font-bold">TRACE IT! sinh viên</h2>
               <div className="my-4 rounded-2xl border border-[#e7e9e1] bg-white p-3"><QRCodeSVG value={qrUrl} size={180} level="H" includeMargin /></div>
               <p className="max-w-[240px] break-all text-xs text-[#687970]">{qrUrl}</p>
             </aside>
@@ -288,7 +288,7 @@ export default function AdminPage() {
           <section id="question-editor" className="grid gap-5 lg:grid-cols-[.9fr_1.1fr]">
             <div className="rounded-[1.7rem] border border-[#e1e6de] bg-white p-5 sm:p-7">
               <div className="mb-5 flex items-center justify-between gap-3">
-                <div><p className="text-xs font-bold uppercase tracking-[.2em] text-[#e77b43]">Question studio</p><h2 className="mt-1 text-2xl font-black">{editingId ? "Chỉnh sửa câu hỏi" : "Thêm câu hỏi"}</h2></div>
+                <div><p className="text-xs font-bold uppercase tracking-[.2em] text-[#e77b43]">Question studio</p><h2 className="mt-1 text-balance text-2xl font-bold leading-snug sm:text-3xl">{editingId ? "Chỉnh sửa câu hỏi" : "Thêm câu hỏi"}</h2></div>
                 <CircleHelp className="text-[#9bb6a5]" />
               </div>
               <form className="space-y-3" onSubmit={saveQuestion}>
@@ -316,7 +316,7 @@ export default function AdminPage() {
 
             <div className="rounded-[1.7rem] border border-[#e1e6de] bg-white p-5 sm:p-7">
               <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
-                <div><p className="text-xs font-bold uppercase tracking-[.2em] text-[#e77b43]">Thư viện câu hỏi</p><h2 className="mt-1 text-2xl font-black">Nội dung trò chơi</h2></div>
+                <div><p className="text-xs font-bold uppercase tracking-[.2em] text-[#e77b43]">Thư viện câu hỏi</p><h2 className="mt-1 text-balance text-2xl font-bold leading-snug sm:text-3xl">Nội dung trò chơi</h2></div>
                 <button disabled={busy || dashboard.games.length !== 6} onClick={() => void loadSamples()} className="rounded-full border border-[#dce4dc] px-3 py-2 text-xs font-bold text-[#14594b] hover:bg-[#f4f8f2] disabled:opacity-50">Nạp dữ liệu câu hỏi mẫu</button>
               </div>
               <div className="max-h-[660px] space-y-4 overflow-auto pr-1">
@@ -324,10 +324,10 @@ export default function AdminPage() {
                   const questions = dashboard.questions.filter((question) => question.game_id === game.id);
                   return (
                     <div key={game.id} className="rounded-2xl bg-[#f7f8f4] p-4">
-                      <div className="mb-2 flex items-center justify-between"><h3 className="text-sm font-black">Trò {game.game_number} · {game.name}</h3><span className="text-xs text-[#7b8981]">{questions.length} câu</span></div>
+                      <div className="mb-2 flex items-center justify-between"><h3 className="break-words text-pretty text-sm font-bold">Trò {game.game_number} · {game.name}</h3><span className="whitespace-nowrap text-xs text-[#7b8981]">{questions.length} câu</span></div>
                       {questions.length === 0 ? <p className="py-2 text-xs text-[#849188]">Chưa có câu hỏi.</p> : questions.map((question, index) => (
                         <div key={question.id} className="flex items-start justify-between gap-3 border-t border-[#e7eae3] py-3">
-                          <div className="min-w-0"><p className="text-sm font-semibold leading-5">{index + 1}. {question.question_text}</p><p className="mt-1 text-xs text-[#728078]">Đáp án đúng: <b className="text-[#14594b]">{question.correct_option}</b></p></div>
+                          <div className="min-w-0"><p className="break-words text-pretty text-base leading-relaxed">{index + 1}. {question.question_text}</p><p className="mt-1 text-xs text-[#728078]">Đáp án đúng: <b className="text-[#14594b]">{question.correct_option}</b></p></div>
                           <div className="flex shrink-0 gap-1">
                             <button onClick={() => editQuestion(question)} aria-label="Sửa câu hỏi" className="rounded-lg p-2 text-[#41675b] hover:bg-white"><Save size={15} /></button>
                             <button onClick={() => void deleteQuestion(question.id)} aria-label="Xóa câu hỏi" className="rounded-lg p-2 text-[#a75a41] hover:bg-white"><Trash2 size={15} /></button>

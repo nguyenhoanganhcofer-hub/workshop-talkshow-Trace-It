@@ -10,7 +10,8 @@ export async function GET(request: Request) {
         supabase
           .from("games")
           .select("id, game_number, name, status, started_at")
-          .eq("status", "active")
+          .gte("game_number", 1)
+          .lte("game_number", 6)
           .order("game_number"),
         supabase
           .from("questions")
@@ -27,9 +28,19 @@ export async function GET(request: Request) {
           .eq("student_id", studentId)
       : { data: [], error: null };
     if (submissionsError) throw submissionsError;
-    const submittedScores = new Map((submissions ?? []).map((submission) => [submission.game_id, submission.score]));
+    const gameNumberById = new Map((games ?? []).map((game) => [game.id, game.game_number]));
+    const passportScores = (submissions ?? []).flatMap((submission) => {
+      const gameNumber = gameNumberById.get(submission.game_id);
+      return gameNumber
+        ? [{ game_number: gameNumber, score: Number(submission.score || 0) }]
+        : [];
+    });
+    const submittedScores = new Map((submissions ?? []).map((submission) => [
+      submission.game_id,
+      Number(submission.score || 0),
+    ]));
 
-    const activeGames = (games ?? []).map((game) => ({
+    const activeGames = (games ?? []).filter((game) => game.status === "active").map((game) => ({
       ...game,
       submitted_score: submittedScores.get(game.id) ?? null,
       questions: ((questions ?? []) as PublicQuestion[]).filter(
@@ -37,7 +48,7 @@ export async function GET(request: Request) {
       ),
     }));
 
-    return NextResponse.json({ games: activeGames, server_now: new Date().toISOString() });
+    return NextResponse.json({ games: activeGames, passport_scores: passportScores, server_now: new Date().toISOString() });
   } catch (error) {
     console.error("Loading active games failed:", error);
     return NextResponse.json(
